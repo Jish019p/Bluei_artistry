@@ -140,7 +140,6 @@ function AdminPage() {
 }
 
 export default function App() {
-  if (window.location.pathname === '/admin' || window.location.pathname === '/admin/') return <AdminPage />;
   const [activeNav, setActiveNav] = useState('home');
   const [selectedCollection, setSelectedCollection] = useState<number | null>(null);
   const [uploadedItems, setUploadedItems] = useState<Array<{ collectionIndex: number; name: string; imageUrl: string; date: string; pathname: string }>>([]);
@@ -257,7 +256,7 @@ ${formData.additionalNotes || 'None'}`;
     ? uploadedItems.filter(item => item.collectionIndex === selectedCollection)
     : [];
 
-  return (
+  return window.location.pathname === '/admin' || window.location.pathname === '/admin/' ? <AdminPage /> : (
     <div className="app">
       {/* Header */}
       <header className="header">
@@ -558,7 +557,7 @@ ${formData.additionalNotes || 'None'}`;
                       <h3 className="gallery-title">My {collections[selectedCollection].name}</h3>
                     </div>
                     <div className="gallery-grid">
-                      {collectionUploadedItems.map((item, index) => (
+                      {collectionUploadedItems.map((item) => (
                         <div key={item.pathname} className="gallery-item">
                           <div className="gallery-item-wrapper">
                             <img 
