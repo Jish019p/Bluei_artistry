@@ -161,6 +161,7 @@ export default function App() {
 
   // Load the shared gallery. Public visitors can only read artwork.
   useEffect(() => {
+    if (window.location.pathname.startsWith('/admin')) return;
     let cancelled = false;
     fetch('/api/gallery')
       .then((response) => response.ok ? response.json() : Promise.reject(new Error('Gallery unavailable')))
