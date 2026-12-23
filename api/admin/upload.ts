@@ -13,7 +13,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const contentType = String(req.headers['content-type'] || '').toLowerCase();
   if (!ALLOWED_TYPES.has(contentType)) return res.status(415).json({ error: 'Use a JPG, PNG, WebP, or GIF image' });
   const length = Number(req.headers['content-length'] || 0);
-  if (length > MAX_FILE_SIZE) return res.status(413).json({ error: 'Maximum image size is 8 MB' });
+  if (length > MAX_FILE_SIZE) return res.status(413).json({ error: 'Maximum image size is 4 MB' });
   const collection = Number(req.query.collection);
   const rawName = typeof req.query.name === 'string' ? req.query.name : 'artwork';
   if (!Number.isInteger(collection) || collection < 0 || collection > 6) return res.status(400).json({ error: 'Invalid collection' });
