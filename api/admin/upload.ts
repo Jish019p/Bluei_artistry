@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { put } from '@vercel/blob';
-import { requireAdmin, sameOrigin } from '../../lib/adminAuth.js;
+import { requireAdmin, sameOrigin } from '../../lib/adminAuth.js';
 
 export const config = { api: { bodyParser: false } };
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
