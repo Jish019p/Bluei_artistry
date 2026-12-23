@@ -1,29 +1,10 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 
-// Lazy initialization function to load from localStorage
-const initializeUploadedItems = () => {
-  const savedItems = localStorage.getItem('bluieArtistryUploads');
-  if (savedItems) {
-    try {
-      return JSON.parse(savedItems);
-    } catch (error) {
-      console.error('Error loading saved uploads:', error);
-      return [];
-    }
-  }
-  return [];
-};
-
 export default function App() {
   const [activeNav, setActiveNav] = useState('home');
   const [selectedCollection, setSelectedCollection] = useState<number | null>(null);
-  const [uploadedItems, setUploadedItems] = useState<Array<{
-    collectionIndex: number;
-    name: string;
-    imageUrl: string;
-    date: string;
-  }>>(initializeUploadedItems);
+  const [uploadedItems, setUploadedItems] = useState<Array<{ collectionIndex: number; name: string; imageUrl: string; date: string; pathname: string }>>([]);
   const [enlargedImage, setEnlargedImage] = useState<string | null>(null);
   const [enlargedImageName, setEnlargedImageName] = useState<string>('');
   const [showCustomOrderModal, setShowCustomOrderModal] = useState(false);
@@ -40,10 +21,15 @@ export default function App() {
   });
   const [formSubmitted, setFormSubmitted] = useState(false);
 
-  // Save data to localStorage whenever uploadedItems changes
+  // Load the shared gallery. Public visitors can only read artwork.
   useEffect(() => {
-    localStorage.setItem('bluieArtistryUploads', JSON.stringify(uploadedItems));
-  }, [uploadedItems]);
+    let cancelled = false;
+    fetch('/api/gallery')
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error('Gallery unavailable')))
+      .then((data) => { if (!cancelled) setUploadedItems(data.items ?? []); })
+      .catch((error) => console.error('Unable to load artwork gallery:', error));
+    return () => { cancelled = true; };
+  }, []);
 
   const collections = [
     { name: 'Sketching', subtitle: 'Portraits & more', image: '/images/sketching.jpg' },
@@ -64,41 +50,6 @@ export default function App() {
     { name: 'Mud & Clay Art', icon: '🏺' },
     { name: 'Painting (in Progress)', icon: '🖌️', inProgress: true }
   ];
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, collectionIndex: number) => {
-    const files = e.target.files;
-    if (files) {
-      Array.from(files).forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          if (event.target?.result) {
-            const newItem = {
-              collectionIndex,
-              name: file.name.replace(/\.[^/.]+$/, ''),
-              imageUrl: event.target.result as string,
-              date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-            };
-            setUploadedItems((prevItems) => [...prevItems, newItem]);
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-      // Clear input
-      e.target.value = '';
-    }
-  };
-
-  const handleDeleteItem = (index: number) => {
-    setUploadedItems((prevItems) => 
-      prevItems.filter((_, i) => i !== index)
-    );
-  };
-
-  const handleClearAllUploads = (collectionIndex: number) => {
-    setUploadedItems((prevItems) =>
-      prevItems.filter((item) => item.collectionIndex !== collectionIndex)
-    );
-  };
 
   const handleImageClick = (imageUrl: string, imageName: string) => {
     setEnlargedImage(imageUrl);
@@ -462,34 +413,14 @@ ${formData.additionalNotes || 'None'}`;
               <div className="modal-left">
                 <img src={collections[selectedCollection].image} alt={collections[selectedCollection].name} className="modal-image" />
                 
-                <div className="upload-section">
-                  <label className="upload-label">
-                    <input 
-                      type="file" 
-                      multiple 
-                      accept="image/*"
-                      onChange={(e) => handleFileUpload(e, selectedCollection)}
-                      className="upload-input"
-                    />
-                    <span className="upload-button">+ Upload Artwork</span>
-                  </label>
-                </div>
-
                 {collectionUploadedItems.length > 0 && (
                   <div className="uploaded-gallery">
                     <div className="gallery-header">
                       <h3 className="gallery-title">My {collections[selectedCollection].name}</h3>
-                      <button 
-                        className="clear-all-btn"
-                        onClick={() => handleClearAllUploads(selectedCollection)}
-                        title="Delete all uploads for this collection"
-                      >
-                        Clear All
-                      </button>
                     </div>
                     <div className="gallery-grid">
                       {collectionUploadedItems.map((item, index) => (
-                        <div key={index} className="gallery-item">
+                        <div key={item.pathname} className="gallery-item">
                           <div className="gallery-item-wrapper">
                             <img 
                               src={item.imageUrl} 
@@ -498,17 +429,6 @@ ${formData.additionalNotes || 'None'}`;
                               onClick={() => handleImageClick(item.imageUrl, item.name)}
                               style={{ cursor: 'pointer' }}
                             />
-                            <button 
-                              className="delete-item-btn"
-                              onClick={() => handleDeleteItem(uploadedItems.findIndex(
-                                i => i.collectionIndex === item.collectionIndex && 
-                                    i.imageUrl === item.imageUrl && 
-                                    i.date === item.date
-                              ))}
-                              title="Delete this item"
-                            >
-                              ✕
-                            </button>
                           </div>
                           <div className="gallery-info">
                             <p className="gallery-name">{item.name}</p>
@@ -527,7 +447,7 @@ ${formData.additionalNotes || 'None'}`;
                 <p className="modal-description">Discover the artistry and craftsmanship behind this beautiful collection.</p>
                 <div className="modal-stats">
                   <div className="stat">
-                    <span className="stat-label">Total Uploads:</span>
+                    <span className="stat-label">Available Creations:</span>
                     <span className="stat-value">{collectionUploadedItems.length}</span>
                   </div>
                 </div>
