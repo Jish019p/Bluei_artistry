@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { del } from '@vercel/blob';
-import { requireAdmin, sameOrigin } from '../../lib/adminAuth';
+import { requireAdmin, sameOrigin } from '../../lib/adminAuth.js;
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
