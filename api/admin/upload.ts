@@ -3,7 +3,7 @@ import { put } from '@vercel/blob';
 import { requireAdmin, sameOrigin } from '../../lib/adminAuth';
 
 export const config = { api: { bodyParser: false } };
-const MAX_FILE_SIZE = 8 * 1024 * 1024;
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -18,8 +18,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const rawName = typeof req.query.name === 'string' ? req.query.name : 'artwork';
   if (!Number.isInteger(collection) || collection < 0 || collection > 6) return res.status(400).json({ error: 'Invalid collection' });
   const name = rawName.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 60) || 'artwork';
+  const extension = contentType === 'image/jpeg' ? 'jpg' : contentType.split('/')[1];
   try {
-    const blob = await put(`artwork/${collection}/${name}`, req, {
+    const blob = await put(`artwork/${collection}/${name}.${extension}`, req, {
       access: 'public',
       token: process.env.BLOB_READ_WRITE_TOKEN,
       addRandomSuffix: true,
