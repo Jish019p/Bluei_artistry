@@ -1,7 +1,146 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 
+function AdminPage() {
+  const [password, setPassword] = useState('');
+  const [authenticated, setAuthenticated] = useState(false);
+  const [collection, setCollection] = useState('0');
+  const [file, setFile] = useState<File | null>(null);
+  const [items, setItems] = useState<Array<{ collectionIndex: number; name: string; imageUrl: string; date: string; pathname: string }>>([]);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const categories = ['Sketching', 'Paper Quilling', 'Thread Art', 'Paper Craft', 'Ribbon Bouquets', 'Mud & Clay Art', 'Painting'];
+
+  const loadGallery = async () => {
+    const response = await fetch('/api/gallery');
+    if (!response.ok) throw new Error('Could not load gallery');
+    const data = await response.json();
+    setItems(data.items ?? []);
+  };
+
+  const login = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage('');
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Login failed');
+      setAuthenticated(true);
+      setPassword('');
+      await loadGallery();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Login failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const upload = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!file) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const params = new URLSearchParams({ collection, name: file.name.replace(/\\.[^.]+$/, '') });
+      const response = await fetch('/api/admin/upload?' + params.toString(), {
+        method: 'POST',
+        headers: { 'Content-Type': file.type },
+        body: file,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Upload failed');
+      setFile(null);
+      const picker = document.getElementById('admin-artwork-file') as HTMLInputElement | null;
+      if (picker) picker.value = '';
+      await loadGallery();
+      setMessage('Artwork published successfully.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Upload failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (pathname: string) => {
+    if (!window.confirm('Delete this artwork permanently?')) return;
+    setBusy(true);
+    try {
+      const response = await fetch('/api/admin/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pathname }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Delete failed');
+      await loadGallery();
+      setMessage('Artwork deleted.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Delete failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const logout = async () => {
+    await fetch('/api/admin/logout', { method: 'POST' });
+    setAuthenticated(false);
+    setItems([]);
+  };
+
+  return (
+    <main className="admin-page">
+      <section className="admin-panel">
+        <a className="admin-back-link" href="/">← Back to Bluie Artistry</a>
+        <h1>Bluie Artistry</h1>
+        <p className="admin-subtitle">Private artwork management</p>
+        {!authenticated ? (
+          <form className="admin-login-form" onSubmit={login}>
+            <h2>Admin sign in</h2>
+            <label htmlFor="admin-password">Admin password</label>
+            <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={16} />
+            <button className="admin-primary-btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+          </form>
+        ) : (
+          <>
+            <div className="admin-toolbar">
+              <h2>Manage artwork</h2>
+              <button className="admin-secondary-btn" onClick={logout}>Sign out</button>
+            </div>
+            <form className="admin-upload-form" onSubmit={upload}>
+              <label htmlFor="admin-collection">Collection</label>
+              <select id="admin-collection" value={collection} onChange={(event) => setCollection(event.target.value)}>
+                {categories.map((name, index) => <option value={index} key={name}>{name}</option>)}
+              </select>
+              <label htmlFor="admin-artwork-file">Artwork image (JPG, PNG, WebP or GIF · max 4 MB)</label>
+              <input id="admin-artwork-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => setFile(event.target.files?.[0] ?? null)} required />
+              <button className="admin-primary-btn" disabled={busy || !file}>{busy ? 'Please wait…' : 'Publish artwork'}</button>
+            </form>
+            <h2 className="admin-gallery-heading">Published artwork ({items.length})</h2>
+            <div className="admin-gallery-grid">
+              {items.map((item) => (
+                <article className="admin-artwork-card" key={item.pathname}>
+                  <img src={item.imageUrl} alt={item.name} />
+                  <div><strong>{item.name}</strong><small>{categories[item.collectionIndex]}</small></div>
+                  <button className="admin-delete-btn" disabled={busy} onClick={() => remove(item.pathname)}>Delete</button>
+                </article>
+              ))}
+              {items.length === 0 && <p>No artwork published yet.</p>}
+            </div>
+          </>
+        )}
+        {message && <p className="admin-message" role="status">{message}</p>}
+      </section>
+    </main>
+  );
+}
+
 export default function App() {
+  if (window.location.pathname === '/admin' || window.location.pathname === '/admin/') return <AdminPage />;
   const [activeNav, setActiveNav] = useState('home');
   const [selectedCollection, setSelectedCollection] = useState<number | null>(null);
   const [uploadedItems, setUploadedItems] = useState<Array<{ collectionIndex: number; name: string; imageUrl: string; date: string; pathname: string }>>([]);
