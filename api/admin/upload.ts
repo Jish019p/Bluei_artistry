@@ -25,7 +25,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       token: process.env.BLOB_READ_WRITE_TOKEN,
       addRandomSuffix: true,
       contentType,
-      maximumSizeInBytes: MAX_FILE_SIZE,
     });
     return res.status(201).json({ url: blob.url, pathname: blob.pathname });
   } catch (error) {
