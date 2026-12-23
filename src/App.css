@@ -2685,3 +2685,241 @@ img {
     transform: none;
   }
 }
+
+
+/* Mobile hero composition: centered mascot with side callouts */
+@media (max-width: 768px) {
+  .hero {
+    position: relative;
+    isolation: isolate;
+    padding-bottom: 48px;
+  }
+
+  .hero-content {
+    position: static;
+  }
+
+  .hero-buttons {
+    position: absolute;
+    z-index: 4;
+    left: clamp(12px, 4vw, 28px);
+    top: 70%;
+    transform: translateY(-50%);
+    margin: 0;
+    justify-content: flex-start;
+  }
+
+  .hero-buttons .btn-secondary {
+    padding: clamp(9px, 1.8vw, 13px) clamp(12px, 2.5vw, 22px);
+    font-size: clamp(12px, 2vw, 16px);
+    white-space: nowrap;
+  }
+
+  .hero-image {
+    position: relative;
+    width: 100%;
+    min-height: clamp(390px, 88vw, 560px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-owl {
+    width: min(54vw, 360px);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .meet-blue {
+    left: auto;
+    right: clamp(12px, 4vw, 28px);
+    top: 70%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: clamp(132px, 27vw, 205px);
+    min-width: 0;
+    padding: clamp(10px, 1.8vw, 16px);
+  }
+
+  .meet-blue h3 {
+    font-size: clamp(15px, 2.7vw, 20px);
+  }
+
+  .meet-blue p {
+    font-size: clamp(10px, 1.7vw, 13px);
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-buttons {
+    left: 8px;
+  }
+
+  .hero-buttons .btn-secondary {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .hero-owl {
+    width: min(50vw, 190px);
+  }
+
+  .meet-blue {
+    right: 8px;
+    width: 126px;
+    padding: 9px 8px;
+  }
+
+  .meet-blue h3 {
+    font-size: 14px;
+  }
+
+  .meet-blue p {
+    font-size: 10px;
+  }
+}
+
+
+/* Refined mobile hero: balanced three-column composition */
+@media (max-width: 768px) {
+  .hero {
+    padding: 132px 18px 38px;
+    gap: 18px;
+  }
+
+  .hero-title {
+    font-size: clamp(36px, 8vw, 52px);
+    margin-bottom: 6px;
+  }
+
+  .hero-subtitle {
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+  }
+
+  .hero-tagline {
+    font-size: clamp(16px, 3.8vw, 19px);
+    margin-bottom: 12px;
+  }
+
+  .hero-description {
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    max-width: 440px;
+  }
+
+  .hero-image {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: clamp(5px, 1.5vw, 14px);
+    width: 100%;
+    min-height: clamp(245px, 48vw, 360px);
+  }
+
+  .hero-buttons {
+    position: static;
+    transform: none;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .hero-buttons .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 150px;
+    min-height: 42px;
+    padding: 9px 10px;
+    border-width: 1px;
+    border-radius: 24px;
+    font-size: clamp(10px, 1.8vw, 13px);
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .hero-owl {
+    grid-column: 2;
+    grid-row: 1;
+    width: clamp(132px, 31vw, 245px);
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+  }
+
+  .meet-blue {
+    position: static;
+    grid-column: 3;
+    grid-row: 1;
+    transform: none;
+    width: 100%;
+    max-width: 150px;
+    min-width: 0;
+    padding: 11px 8px 10px;
+    border-radius: 14px;
+  }
+
+  .meet-blue::before {
+    top: 8px;
+    left: 8px;
+    width: 7px;
+    height: 7px;
+  }
+
+  .meet-blue h3 {
+    padding-left: 8px;
+    margin-bottom: 4px;
+    font-size: clamp(13px, 2.2vw, 17px);
+    line-height: 1.2;
+  }
+
+  .meet-blue p {
+    padding-left: 5px;
+    font-size: clamp(9px, 1.6vw, 11px);
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .hero-image {
+    gap: 4px;
+    min-height: 220px;
+  }
+
+  .hero-buttons .btn-secondary {
+    max-width: 104px;
+    min-height: 38px;
+    padding: 7px 5px;
+    font-size: 10px;
+  }
+
+  .hero-owl {
+    width: clamp(116px, 34vw, 142px);
+  }
+
+  .meet-blue {
+    max-width: 104px;
+    padding: 9px 5px 8px;
+  }
+
+  .meet-blue h3 {
+    font-size: 12px;
+  }
+
+  .meet-blue p {
+    font-size: 9px;
+  }
+}

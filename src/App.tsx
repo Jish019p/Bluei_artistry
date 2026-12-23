@@ -332,12 +332,12 @@ ${formData.additionalNotes || 'None'}`;
           <p className="hero-description">
             From delicate paper quilling to thoughtful handmade gifts, each piece is crafted with passion and creativity.
           </p>
-          <div className="hero-buttons">
-            <a href="#custom" className="btn-secondary" onClick={() => setActiveNav('custom')}>Custom Orders ♡</a>
-          </div>
         </div>
 
         <div className="hero-image">
+          <div className="hero-buttons">
+            <a href="#custom" className="btn-secondary" onClick={() => setActiveNav('custom')}>Custom Orders ♡</a>
+          </div>
           <img className="hero-owl" src="/images/owl-mascot.png" alt="Bluie mascot" />
 
           <div className="meet-blue">
