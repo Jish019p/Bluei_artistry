@@ -1,29 +1,148 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 
-// Lazy initialization function to load from localStorage
-const initializeUploadedItems = () => {
-  const savedItems = localStorage.getItem('bluieArtistryUploads');
-  if (savedItems) {
+function AdminPage() {
+  const [password, setPassword] = useState('');
+  const [authenticated, setAuthenticated] = useState(false);
+  const [collection, setCollection] = useState('0');
+  const [file, setFile] = useState<File | null>(null);
+  const [items, setItems] = useState<Array<{ collectionIndex: number; name: string; imageUrl: string; date: string; pathname: string }>>([]);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const categories = ['Sketching', 'Paper Quilling', 'Thread Art', 'Paper Craft', 'Ribbon Bouquets', 'Mud & Clay Art', 'Painting'];
+
+  const loadGallery = async () => {
+    const response = await fetch('/api/gallery');
+    if (!response.ok) throw new Error('Could not load gallery');
+    const data = await response.json();
+    setItems(data.items ?? []);
+  };
+
+  const login = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage('');
     try {
-      return JSON.parse(savedItems);
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Login failed');
+      setAuthenticated(true);
+      setPassword('');
+      await loadGallery();
     } catch (error) {
-      console.error('Error loading saved uploads:', error);
-      return [];
+      setMessage(error instanceof Error ? error.message : 'Login failed');
+    } finally {
+      setBusy(false);
     }
-  }
-  return [];
-};
+  };
+
+  const upload = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!file) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const params = new URLSearchParams({ collection, name: file.name.replace(/\\.[^.]+$/, '') });
+      const response = await fetch('/api/admin/upload?' + params.toString(), {
+        method: 'POST',
+        headers: { 'Content-Type': file.type },
+        body: file,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Upload failed');
+      setFile(null);
+      const picker = document.getElementById('admin-artwork-file') as HTMLInputElement | null;
+      if (picker) picker.value = '';
+      await loadGallery();
+      setMessage('Artwork published successfully.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Upload failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (pathname: string) => {
+    if (!window.confirm('Delete this artwork permanently?')) return;
+    setBusy(true);
+    try {
+      const response = await fetch('/api/admin/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pathname }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Delete failed');
+      await loadGallery();
+      setMessage('Artwork deleted.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Delete failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const logout = async () => {
+    await fetch('/api/admin/logout', { method: 'POST' });
+    setAuthenticated(false);
+    setItems([]);
+  };
+
+  return (
+    <main className="admin-page">
+      <section className="admin-panel">
+        <a className="admin-back-link" href="/">← Back to Bluie Artistry</a>
+        <h1>Bluie Artistry</h1>
+        <p className="admin-subtitle">Private artwork management</p>
+        {!authenticated ? (
+          <form className="admin-login-form" onSubmit={login}>
+            <h2>Admin sign in</h2>
+            <label htmlFor="admin-password">Admin password</label>
+            <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={16} />
+            <button className="admin-primary-btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+          </form>
+        ) : (
+          <>
+            <div className="admin-toolbar">
+              <h2>Manage artwork</h2>
+              <button className="admin-secondary-btn" onClick={logout}>Sign out</button>
+            </div>
+            <form className="admin-upload-form" onSubmit={upload}>
+              <label htmlFor="admin-collection">Collection</label>
+              <select id="admin-collection" value={collection} onChange={(event) => setCollection(event.target.value)}>
+                {categories.map((name, index) => <option value={index} key={name}>{name}</option>)}
+              </select>
+              <label htmlFor="admin-artwork-file">Artwork image (JPG, PNG, WebP or GIF · max 4 MB)</label>
+              <input id="admin-artwork-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => setFile(event.target.files?.[0] ?? null)} required />
+              <button className="admin-primary-btn" disabled={busy || !file}>{busy ? 'Please wait…' : 'Publish artwork'}</button>
+            </form>
+            <h2 className="admin-gallery-heading">Published artwork ({items.length})</h2>
+            <div className="admin-gallery-grid">
+              {items.map((item) => (
+                <article className="admin-artwork-card" key={item.pathname}>
+                  <img src={item.imageUrl} alt={item.name} />
+                  <div><strong>{item.name}</strong><small>{categories[item.collectionIndex]}</small></div>
+                  <button className="admin-delete-btn" disabled={busy} onClick={() => remove(item.pathname)}>Delete</button>
+                </article>
+              ))}
+              {items.length === 0 && <p>No artwork published yet.</p>}
+            </div>
+          </>
+        )}
+        {message && <p className="admin-message" role="status">{message}</p>}
+      </section>
+    </main>
+  );
+}
 
 export default function App() {
   const [activeNav, setActiveNav] = useState('home');
   const [selectedCollection, setSelectedCollection] = useState<number | null>(null);
-  const [uploadedItems, setUploadedItems] = useState<Array<{
-    collectionIndex: number;
-    name: string;
-    imageUrl: string;
-    date: string;
-  }>>(initializeUploadedItems);
+  const [uploadedItems, setUploadedItems] = useState<Array<{ collectionIndex: number; name: string; imageUrl: string; date: string; pathname: string }>>([]);
   const [enlargedImage, setEnlargedImage] = useState<string | null>(null);
   const [enlargedImageName, setEnlargedImageName] = useState<string>('');
   const [showCustomOrderModal, setShowCustomOrderModal] = useState(false);
@@ -40,10 +159,16 @@ export default function App() {
   });
   const [formSubmitted, setFormSubmitted] = useState(false);
 
-  // Save data to localStorage whenever uploadedItems changes
+  // Load the shared gallery. Public visitors can only read artwork.
   useEffect(() => {
-    localStorage.setItem('bluieArtistryUploads', JSON.stringify(uploadedItems));
-  }, [uploadedItems]);
+    if (window.location.pathname.startsWith('/admin')) return;
+    let cancelled = false;
+    fetch('/api/gallery')
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error('Gallery unavailable')))
+      .then((data) => { if (!cancelled) setUploadedItems(data.items ?? []); })
+      .catch((error) => console.error('Unable to load artwork gallery:', error));
+    return () => { cancelled = true; };
+  }, []);
 
   const collections = [
     { name: 'Sketching', subtitle: 'Portraits & more', image: '/images/sketching.jpg' },
@@ -64,41 +189,6 @@ export default function App() {
     { name: 'Mud & Clay Art', icon: '🏺' },
     { name: 'Painting (in Progress)', icon: '🖌️', inProgress: true }
   ];
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, collectionIndex: number) => {
-    const files = e.target.files;
-    if (files) {
-      Array.from(files).forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          if (event.target?.result) {
-            const newItem = {
-              collectionIndex,
-              name: file.name.replace(/\.[^/.]+$/, ''),
-              imageUrl: event.target.result as string,
-              date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-            };
-            setUploadedItems((prevItems) => [...prevItems, newItem]);
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-      // Clear input
-      e.target.value = '';
-    }
-  };
-
-  const handleDeleteItem = (index: number) => {
-    setUploadedItems((prevItems) => 
-      prevItems.filter((_, i) => i !== index)
-    );
-  };
-
-  const handleClearAllUploads = (collectionIndex: number) => {
-    setUploadedItems((prevItems) =>
-      prevItems.filter((item) => item.collectionIndex !== collectionIndex)
-    );
-  };
 
   const handleImageClick = (imageUrl: string, imageName: string) => {
     setEnlargedImage(imageUrl);
@@ -167,7 +257,7 @@ ${formData.additionalNotes || 'None'}`;
     ? uploadedItems.filter(item => item.collectionIndex === selectedCollection)
     : [];
 
-  return (
+  return window.location.pathname === '/admin' || window.location.pathname === '/admin/' ? <AdminPage /> : (
     <div className="app">
       {/* Header */}
       <header className="header">
@@ -462,34 +552,14 @@ ${formData.additionalNotes || 'None'}`;
               <div className="modal-left">
                 <img src={collections[selectedCollection].image} alt={collections[selectedCollection].name} className="modal-image" />
                 
-                <div className="upload-section">
-                  <label className="upload-label">
-                    <input 
-                      type="file" 
-                      multiple 
-                      accept="image/*"
-                      onChange={(e) => handleFileUpload(e, selectedCollection)}
-                      className="upload-input"
-                    />
-                    <span className="upload-button">+ Upload Artwork</span>
-                  </label>
-                </div>
-
                 {collectionUploadedItems.length > 0 && (
                   <div className="uploaded-gallery">
                     <div className="gallery-header">
                       <h3 className="gallery-title">My {collections[selectedCollection].name}</h3>
-                      <button 
-                        className="clear-all-btn"
-                        onClick={() => handleClearAllUploads(selectedCollection)}
-                        title="Delete all uploads for this collection"
-                      >
-                        Clear All
-                      </button>
                     </div>
                     <div className="gallery-grid">
-                      {collectionUploadedItems.map((item, index) => (
-                        <div key={index} className="gallery-item">
+                      {collectionUploadedItems.map((item) => (
+                        <div key={item.pathname} className="gallery-item">
                           <div className="gallery-item-wrapper">
                             <img 
                               src={item.imageUrl} 
@@ -498,17 +568,6 @@ ${formData.additionalNotes || 'None'}`;
                               onClick={() => handleImageClick(item.imageUrl, item.name)}
                               style={{ cursor: 'pointer' }}
                             />
-                            <button 
-                              className="delete-item-btn"
-                              onClick={() => handleDeleteItem(uploadedItems.findIndex(
-                                i => i.collectionIndex === item.collectionIndex && 
-                                    i.imageUrl === item.imageUrl && 
-                                    i.date === item.date
-                              ))}
-                              title="Delete this item"
-                            >
-                              ✕
-                            </button>
                           </div>
                           <div className="gallery-info">
                             <p className="gallery-name">{item.name}</p>
@@ -527,7 +586,7 @@ ${formData.additionalNotes || 'None'}`;
                 <p className="modal-description">Discover the artistry and craftsmanship behind this beautiful collection.</p>
                 <div className="modal-stats">
                   <div className="stat">
-                    <span className="stat-label">Total Uploads:</span>
+                    <span className="stat-label">Available Creations:</span>
                     <span className="stat-value">{collectionUploadedItems.length}</span>
                   </div>
                 </div>

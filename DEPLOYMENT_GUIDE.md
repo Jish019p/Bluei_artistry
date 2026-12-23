@@ -361,3 +361,36 @@ npm run build
 ---
 
 **Your website is production-ready! Just add images and deploy. Good luck! 🚀💜**
+
+
+---
+
+## 🔐 Secure admin-only artwork management (Vercel)
+
+Artwork publishing is now handled by server-side Vercel Functions and Vercel Blob. The public website can read the gallery, but upload and delete endpoints require a signed admin session. Do not put admin credentials in React code, Vite variables, or files under `public/`.
+
+### One-time Vercel setup
+
+1. In the Vercel project, open **Storage → Create Database/Store → Blob** and create a Blob store.
+2. Connect the Blob store to this Vercel project so Vercel provisions `BLOB_READ_WRITE_TOKEN` for the functions.
+3. In **Settings → Environment Variables**, add:
+   - `ADMIN_PASSWORD`: a unique password of at least 16 characters. Use a password manager to generate a long random value.
+   - `ADMIN_SESSION_SECRET`: a separate random secret of at least 32 characters. Generate one locally with `openssl rand -base64 48`.
+4. Add these variables to **Production**, and Preview only if you want admin access on preview deployments. Never expose them with a `VITE_` prefix.
+5. Redeploy after adding the variables.
+
+### Admin use
+
+- Open `https://YOUR-DOMAIN/admin`.
+- Sign in using the `ADMIN_PASSWORD` value.
+- Select a collection and publish JPG, PNG, WebP, or GIF images (maximum 4 MB per image).
+- Remove artwork from the same admin screen. Public visitors can only view published artwork.
+
+### Security properties
+
+- Admin session is signed server-side, expires after 8 hours, and uses an HttpOnly, Secure, SameSite=Strict cookie.
+- Upload and delete endpoints validate the session and request origin on the server.
+- Uploads are restricted by collection, MIME type, and file size. Blob write tokens and admin secrets are server-only environment variables.
+- The public gallery endpoint exposes image URLs and labels only; it does not expose admin credentials or mutation controls.
+
+If a Blob store or the two admin environment variables are missing, the admin feature will not be ready until configured. Existing artwork previously stored only in an individual visitor's browser localStorage is not automatically migrated; re-upload those images from the admin screen.
