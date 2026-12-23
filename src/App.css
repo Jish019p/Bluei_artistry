@@ -2502,3 +2502,186 @@ body {
   .collection-modal { padding: 16px; }
   .modal-content { gap: 18px; }
 }
+
+
+/* Final responsive pass: public gallery and private admin */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  overflow-x: clip;
+  scroll-padding-top: 100px;
+}
+
+body, #root, .app {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img {
+  max-width: 100%;
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+  .header { padding-left: 28px; padding-right: 28px; gap: 20px; }
+  .nav { gap: 20px; }
+  .hero, .about, .collections, .cta, .footer { padding-left: 32px; padding-right: 32px; }
+  .collections-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  html { scroll-padding-top: 128px; }
+  .header {
+    position: fixed;
+    padding: 10px 16px;
+    min-height: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .logo { flex: 0 1 auto; min-width: 0; }
+  .instagram-btn { flex: 0 0 auto; min-height: 40px; }
+  .header nav {
+    order: 3;
+    display: block;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .header nav::-webkit-scrollbar { display: none; }
+  .nav {
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+    gap: clamp(16px, 4vw, 26px);
+    margin: 0;
+    padding: 5px 0 7px;
+    white-space: nowrap;
+  }
+  .nav a { display: inline-block; padding: 5px 0; font-size: 13px; }
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 142px 22px 42px;
+    gap: 24px;
+    text-align: center;
+  }
+  .hero-content { align-items: center; min-width: 0; }
+  .hero-title { font-size: clamp(44px, 12vw, 64px); }
+  .hero-subtitle { margin-left: auto; margin-right: auto; font-size: clamp(12px, 3vw, 16px); letter-spacing: 4px; }
+  .hero-tagline { font-size: clamp(18px, 4.5vw, 22px); }
+  .hero-description { max-width: 560px; }
+  .hero-buttons { justify-content: center; flex-wrap: wrap; }
+  .hero-image { min-width: 0; }
+  .hero-owl { width: min(58vw, 270px); display: block; }
+  .meet-blue { bottom: 4px; }
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 54px 22px;
+  }
+  .about-image { width: min(100%, 280px); margin: 0 auto; }
+  .about-owl { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+  .about-content { min-width: 0; }
+  .services-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collections { padding: 54px 18px; }
+  .collections-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .collection-item { min-width: 0; }
+  .collection-image { width: 100%; height: auto; aspect-ratio: 1; }
+  .cta { flex-direction: column; align-items: center; gap: 22px; padding: 42px 20px; text-align: center; }
+  .cta-content { flex-wrap: wrap; justify-content: center; text-align: center; }
+  .footer { padding: 42px 20px 26px; }
+  .footer-content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .collection-modal, .custom-order-modal {
+    width: calc(100% - 24px);
+    max-width: 600px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+  .modal-content { grid-template-columns: minmax(0, 1fr); padding: 26px 20px; }
+  .modal-left, .modal-info { min-width: 0; }
+  .custom-order-modal { padding: 30px 20px; }
+}
+
+@media (max-width: 480px) {
+  .header { padding: 9px 12px; gap: 6px 8px; }
+  .logo-icon { width: 30px; height: 30px; }
+  .logo-text .brand-name { font-size: 19px; }
+  .logo-text .brand-sub { font-size: 8px; letter-spacing: 1.5px; }
+  .instagram-btn { padding: 8px 10px; font-size: 11px; gap: 5px; }
+  .hero { padding: 132px 16px 34px; }
+  .hero-owl { width: min(66vw, 230px); }
+  .meet-blue { min-width: 150px; padding: 12px 14px; }
+  .about { padding: 42px 16px; }
+  .services-list { grid-template-columns: minmax(0, 1fr); }
+  .collections { padding: 42px 14px; }
+  .collections-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .collection-item { padding: 10px 9px 13px; gap: 10px; }
+  .collection-name { font-size: 12px; overflow-wrap: anywhere; }
+  .collection-subtitle { font-size: 10px; }
+  .collection-image { aspect-ratio: 1; }
+  .footer-content { grid-template-columns: minmax(0, 1fr); }
+  .modal-content { padding: 22px 14px; }
+  .modal-image { height: min(55vw, 220px); }
+  .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+  .custom-order-modal { padding: 26px 16px; }
+}
+
+@media (max-width: 768px) {
+  .admin-page {
+    min-height: 100dvh;
+    padding: max(12px, env(safe-area-inset-top)) 10px max(18px, env(safe-area-inset-bottom));
+  }
+  .admin-panel {
+    width: 100%;
+    max-width: 100%;
+    padding: clamp(18px, 5vw, 28px) clamp(14px, 4vw, 22px);
+    border-radius: 16px;
+  }
+  .admin-panel h1 { font-size: clamp(28px, 8vw, 36px); overflow-wrap: anywhere; }
+  .admin-subtitle { font-size: 14px; line-height: 1.5; }
+  .admin-toolbar { align-items: center; flex-wrap: wrap; }
+  .admin-toolbar h2 { font-size: 19px; }
+  .admin-secondary-btn { min-height: 42px; }
+  .admin-login-form, .admin-upload-form { width: 100%; max-width: none; }
+  .admin-login-form input, .admin-upload-form input, .admin-upload-form select {
+    min-height: 46px;
+    width: 100%;
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .admin-upload-form input[type="file"] {
+    min-height: 0;
+    padding: 10px;
+    font-size: 14px;
+    overflow: hidden;
+  }
+  .admin-primary-btn { width: 100%; min-height: 46px; }
+  .admin-gallery-heading { font-size: 19px; line-height: 1.35; }
+  .admin-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .admin-artwork-card img { height: clamp(105px, 30vw, 160px); }
+  .admin-artwork-card strong { overflow-wrap: anywhere; }
+  .admin-delete-btn { min-height: 40px; }
+}
+
+@media (max-width: 380px) {
+  .admin-gallery-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-toolbar { align-items: stretch; }
+  .admin-secondary-btn { width: 100%; }
+  .collections-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (hover: none) {
+  .collection-image:hover, .instagram-btn:hover, .btn-secondary:hover,
+  .collection-btn:hover, .view-all-btn:hover, .whatsapp-btn:hover {
+    transform: none;
+  }
+}
